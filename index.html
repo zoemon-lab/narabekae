@@ -203,17 +203,22 @@ function items(s){if(s.mode==='slash'){return s.src.split(/\r?\n/).filter(l=>l.t
 function rng(seed){let x=(seed*2654435761)>>>0||3;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296}}
 function shuffled(arr,seed){const r=rng(seed);let a;for(let t=0;t<20;t++){a=arr.map((x,i)=>({...x,o:i}));for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.length<3||a.some((x,i)=>x.rank!==arr[i].rank))break}return a}
 const isOK=(arr,i)=>{const sorted=arr.map(x=>x.rank).sort((a,b)=>a-b);return arr[i].rank===sorted[i]};
-function render(){const s=ST();$('#tabs').innerHTML='';$('#hdrR').innerHTML='';const its=items(s);
+const slHTML=s=>S.sets.map(x=>`<div class="it ${x===s?'on':''}" data-set="${x.id}"><b style="flex:1">${esc(x.name)}</b><span class="small muted">${items(x).length}枚</span></div>`).join('');
+function playHTML(s){const its=items(s);
   if(!S.play[s.id]||S.play[s.id].length!==its.length)S.play[s.id]=shuffled(its,Date.now()%9999).map(x=>x.o);const cur=S.play[s.id].map(i=>({...its[i],o:i}));
-  $('#main').innerHTML=`<div class="sets"><div><div class="card"><h2>問題のセット<span class="r"><button class="btn sm main" data-act="add">＋</button></span></h2><div class="sl">${S.sets.map(x=>`<div class="it ${x===s?'on':''}" data-set="${x.id}"><b style="flex:1">${esc(x.name)}</b><span class="small muted">${items(x).length}枚</span></div>`).join('')}</div>
+  return `<h2>${esc(s.name)}<span class="sub">ドラッグか ↑↓ で正しい順に</span><span class="r"><button class="btn sm ghost" data-act="mix">🔀 まぜる</button><button class="btn sm main" data-act="check">答え合わせ</button></span></h2>
+    <div class="cards ${s.mode==='slash'?'inline':''}" id="cards">${cur.map((x,i)=>`<div class="cd ${S.chk?(isOK(cur,i)?'ok':'ng'):''}" data-i="${i}"><span class="k" data-o="${x.o}">⋮⋮</span><span>${esc(x.t)}</span>${s.mode==='slash'?'':`<span class="mv"><button data-mv="${i}:-1">↑</button><button data-mv="${i}:1">↓</button></span>`}</div>`).join('')}</div>
+    ${S.chk?`<div class="note" style="margin-top:10px">${cur.every((_,i)=>isOK(cur,i))?'🎉 正解！':`${cur.filter((_,i)=>isOK(cur,i)).length} / ${cur.length} 枚が正しい位置です`}</div>`:''}`}
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upPlay(){const h=$('#play');if(!h)return;const s=ST();$('#sl').innerHTML=slHTML(s);h.innerHTML=playHTML(s);bindDrag()}
+function render(){const s=ST();$('#tabs').innerHTML='';$('#hdrR').innerHTML='';
+  $('#main').innerHTML=`<div class="sets"><div><div class="card"><h2>問題のセット<span class="r"><button class="btn sm main" data-act="add">＋</button></span></h2><div class="sl" id="sl">${slHTML(s)}</div>
      <button class="btn w100" data-act="print" style="margin-top:6px">🖨 印刷（カード・プリント）</button></div>
     <div class="card"><div class="row"><input class="inp b" style="flex:1" data-sn value="${esc(s.name)}"><button class="btn sm warn" data-act="del">消す</button></div>
      <div class="seg" style="margin-top:8px"><button class="${s.mode!=='slash'?'on':''}" data-mode="line">1行＝1枚</button><button class="${s.mode==='slash'?'on':''}" data-mode="slash">「/」で区切る（語順）</button></div>
      <div class="lbl">正しい順に</div><textarea class="inp w100" id="src" style="min-height:170px;font-size:15px;line-height:1.7">${esc(s.src)}</textarea>
      <p class="small muted">${s.mode==='slash'?'例：I / am / a student / . のように区切ります。':'入れかわってもよい行は、行のはじめに「=」をつけます（前の行と同じ順位）。'}</p></div></div>
-   <div class="card"><h2>${esc(s.name)}<span class="sub">ドラッグか ↑↓ で正しい順に</span><span class="r"><button class="btn sm ghost" data-act="mix">🔀 まぜる</button><button class="btn sm main" data-act="check">答え合わせ</button></span></h2>
-    <div class="cards ${s.mode==='slash'?'inline':''}" id="cards">${cur.map((x,i)=>`<div class="cd ${S.chk?(isOK(cur,i)?'ok':'ng'):''}" data-i="${i}"><span class="k" data-o="${x.o}">⋮⋮</span><span>${esc(x.t)}</span>${s.mode==='slash'?'':`<span class="mv"><button data-mv="${i}:-1">↑</button><button data-mv="${i}:1">↓</button></span>`}</div>`).join('')}</div>
-    ${S.chk?`<div class="note" style="margin-top:10px">${cur.every((_,i)=>isOK(cur,i))?'🎉 正解！':`${cur.filter((_,i)=>isOK(cur,i)).length} / ${cur.length} 枚が正しい位置です`}</div>`:''}</div></div>`;
+   <div class="card" id="play">${playHTML(s)}</div></div>`;
   bindDrag()}
 function bindDrag(){const box=$('#cards');if(!box)return;let dr=null;
   box.addEventListener('pointerdown',e=>{const c=e.target.closest('.cd');if(!c||e.target.closest('button'))return;dr={el:c,i:+c.dataset.i};c.classList.add('drag');c.setPointerCapture(e.pointerId)});
@@ -240,7 +245,7 @@ document.addEventListener('click',e=>{const st=e.target.closest('[data-set]');if
   const md=e.target.closest('[data-mode]');if(md){s.mode=md.dataset.mode;delete S.play[s.id];save();render();return}
   const mv=e.target.closest('[data-mv]');if(mv){const [i,d]=mv.dataset.mv.split(':').map(Number);const a=S.play[s.id];const j=i+d;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];S.chk=false;save();render()}return}
   const a=e.target.closest('[data-act]');if(a&&ACT[a.dataset.act]&&!a.closest('dialog'))ACT[a.dataset.act](a)});
-let tmr;document.addEventListener('input',e=>{if(e.target.id==='src'){const s=ST();s.src=e.target.value;delete S.play[s.id];save();clearTimeout(tmr);tmr=setTimeout(()=>{const st=e.target.selectionStart;render();const x=$('#src');x.focus();x.setSelectionRange(st,st)},600)}});
+let tmr;document.addEventListener('input',e=>{if(e.target.id==='src'){const s=ST();s.src=e.target.value;delete S.play[s.id];save();clearTimeout(tmr);tmr=setTimeout(upPlay,600)}});
 document.addEventListener('change',e=>{if(e.target.dataset.sn!=null){ST().name=e.target.value;save();render()}});
 $('#logo').onclick=()=>render();
 load();render();registerSW();
