@@ -1,0 +1,27 @@
+{
+  "name": "ナラベカエ｜並べかえ問題",
+  "short_name": "ナラベカエ",
+  "description": "正しい順に1行ずつ書くだけで、並べかえ問題ができます。切って使うカードの印刷（セットごとに記号つき）、ア〜の記号で答えるプリント、タブレットでドラッグして並べて答え合わせ。英文の語順は「/」で区切るだけ。入れかわってもよい行は「=」で同じ順",
+  "id": "/narabekae/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#c2410c",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
